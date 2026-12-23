@@ -88,4 +88,3 @@ def test_P3_pinecone_factory_returns_client_without_network(monkeypatch):
     monkeypatch.setenv("PINECONE_API_KEY", "offline-test-only")
     client = config.get_vector_client()
     assert isinstance(client, Pinecone)
-    client.close()
