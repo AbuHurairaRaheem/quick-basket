@@ -263,4 +263,3 @@ def test_K5_cli_error_redacted(knowledge, monkeypatch, capsys):
     captured = capsys.readouterr()
     assert "secret-provider-token" not in captured.out + captured.err
     assert "failed" in (captured.out + captured.err).lower()
-

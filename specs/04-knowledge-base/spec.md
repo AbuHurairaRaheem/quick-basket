@@ -53,5 +53,3 @@ Customers need accurate answers to delivery, returns, and other store policies. 
 
 ## 8. Change log
 - v1 (2027-01-02): Draft from Phase 2 client brief K1–K8, existing approved Pinecone setup and the provided data; personal review not yet complete.
-
-

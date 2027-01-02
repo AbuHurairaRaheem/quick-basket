@@ -54,4 +54,3 @@ No new web UI. Terminal: uv run python -m copilot.cli rebuild-index. Search thro
 - Deterministic fake measures exact-text retrieval, not semantic quality. User must personally perform real delivery, Roman Urdu and unknown-question checks.
 - No provider operation or quota use during offline tests. Do not add dependencies.
 - SDK 7.3.0 installed source confirms Pinecone.Index(name/host), upsert(vectors,namespace), query(top_k,vector,namespace,include_metadata), delete(delete_all,namespace), describe_index_stats(). See official https://docs.pinecone.io/reference/api/2024-07/data-plane/upsert and https://docs.pinecone.io/guides/data/check-data-freshness; use installed 7.x contract rather than newer Documents APIs.
-

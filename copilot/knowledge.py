@@ -249,4 +249,3 @@ class HelpSearch:
             # Provider exception strings may include URLs, tokens or request data.
             return {"found": False, "results": [],
                     "error": "Help center is unavailable. Please try again later."}
-
