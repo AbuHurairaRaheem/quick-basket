@@ -16,6 +16,31 @@ from langchain_core.messages import AIMessage, AnyMessage, BaseMessage, convert_
 from langchain_core.outputs import ChatGeneration, ChatResult
 from langchain_core.runnables import Runnable, RunnableConfig
 from pydantic import Field
+from langchain_core.embeddings import DeterministicFakeEmbedding
+
+
+def fake_embeddings() -> DeterministicFakeEmbedding:
+    """Return deterministic offline embeddings; never use production dimensions."""
+    return DeterministicFakeEmbedding(size=64)
+
+
+class FakeVectorStore:
+    """Application test double, not a Pinecone SDK compatibility implementation."""
+
+    def __init__(self, dimension: int = 64) -> None:
+        self.dimension = dimension
+        self.records: dict[str, dict[str, Any]] = {}
+
+    def upsert(self, record_id: str, values: list[float], metadata: dict[str, Any]) -> None:
+        """Store an isolated record and reject mismatched embeddings."""
+        import copy
+        if len(values) != self.dimension:
+            raise ValueError("Vector dimension mismatch")
+        self.records[record_id] = copy.deepcopy({"values": values, "metadata": metadata})
+
+    def clear(self) -> None:
+        """Reset this fake only, for repeatable rebuild tests."""
+        self.records.clear()
 
 Reply = str | AIMessage | dict[str, Any]
 
