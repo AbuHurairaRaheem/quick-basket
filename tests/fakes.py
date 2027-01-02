@@ -30,6 +30,7 @@ class FakeVectorStore:
     def __init__(self, dimension: int = 64) -> None:
         self.dimension = dimension
         self.records: dict[str, dict[str, Any]] = {}
+        self.namespaces: dict[str, dict[str, dict[str, Any]]] = {}
 
     def upsert(self, record_id: str, values: list[float], metadata: dict[str, Any]) -> None:
         """Store an isolated record and reject mismatched embeddings."""
@@ -41,6 +42,38 @@ class FakeVectorStore:
     def clear(self) -> None:
         """Reset this fake only, for repeatable rebuild tests."""
         self.records.clear()
+
+
+    def replace_records(self, namespace: str, records: list[dict[str, Any]]) -> None:
+        """Atomically replace records in the given fake namespace."""
+        import copy
+        import math
+        replacement: dict[str, dict[str, Any]] = {}
+        for row in records:
+            if len(row["values"]) != self.dimension:
+                raise ValueError("Vector dimension mismatch")
+            if row["id"] in replacement or not all(math.isfinite(v) for v in row["values"]):
+                raise ValueError("Invalid or duplicate vector")
+            replacement[row["id"]] = copy.deepcopy({"values": row["values"], "metadata": row["metadata"]})
+        self.namespaces[namespace] = replacement
+
+    def query_records(self, namespace: str, vector: list[float], top_k: int) -> list[dict[str, Any]]:
+        """Calculate deterministic cosine similarity, without a network or SDK."""
+        import copy
+        import math
+        if len(vector) != self.dimension:
+            raise ValueError("Vector dimension mismatch")
+        norm = math.sqrt(sum(v*v for v in vector))
+        if norm == 0:
+            raise ValueError("Zero query vector")
+        results = []
+        for row in self.namespaces.get(namespace, {}).values():
+            values = row["values"]
+            denominator = norm * math.sqrt(sum(v*v for v in values))
+            score = sum(a*b for a,b in zip(vector, values, strict=True)) / denominator if denominator else 0.0
+            results.append({"score": score, "metadata": copy.deepcopy(row["metadata"])})
+        return sorted(results, key=lambda item: item["score"], reverse=True)[:top_k]
+
 
 Reply = str | AIMessage | dict[str, Any]
 
@@ -234,3 +267,4 @@ __all__ = [
     "always",
     "scripted_model",
 ]
+
