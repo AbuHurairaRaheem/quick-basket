@@ -239,12 +239,27 @@ def run_logs(last: int | None = None) -> int:
     return 0
 
 
+def run_rebuild_index() -> int:
+    """Explicitly rebuild the approved help-data namespace (K5)."""
+    from copilot import config, knowledge
+
+    try:
+        counts = knowledge.build_index(config.get_vector_client(), config.get_embeddings())
+    except Exception:
+        # Never print provider exception strings containing secrets or request data.
+        print("Help index rebuild failed. Check help files and provider settings.")
+        return 1
+    print(f"Pages: {counts['pages']}; chunks: {counts['chunks']}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     """Parse command line arguments and run ``chat`` or ``logs``."""
     parser = argparse.ArgumentParser(prog="python -m copilot.cli")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     subparsers.add_parser("chat", help="start the staff support chat")
+    subparsers.add_parser("rebuild-index", help="rebuild the help center index")
 
     logs_parser = subparsers.add_parser("logs", help="show the log summary")
     logs_parser.add_argument(
@@ -258,6 +273,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.command == "chat":
         return run_chat()
+    if args.command == "rebuild-index":
+        return run_rebuild_index()
     if args.command == "logs":
         return run_logs(last=args.last)
     parser.error(f"Unknown command: {args.command}")
@@ -266,3 +283,4 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
