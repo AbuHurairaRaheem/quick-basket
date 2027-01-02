@@ -206,3 +206,47 @@ def build_index(client: Any, embeddings: Any,
     _backend(client).replace_records(namespace, records)
     return {"pages": len(pages), "chunks": len(chunks)}
 
+
+
+class HelpSearch:
+    """Retrieve the best three help chunks with a configured relevance floor."""
+
+    def __init__(self, client: Any, embeddings: Any,
+                 collection: str = _DEFAULT_COLLECTION, min_score: float = 0.6) -> None:
+        if not math.isfinite(min_score) or not -1 <= min_score <= 1:
+            raise ValueError("Invalid help score cutoff")
+        self.backend = _backend(client)
+        self.embeddings = embeddings
+        self.namespace = _namespace(collection)
+        self.min_score = min_score
+
+    def search(self, query: str) -> dict[str, Any]:
+        """Return only the documented result fields; do not leak service errors (K6–K8)."""
+        if not query.strip():
+            return {"found": False, "results": [], "error": None}
+        try:
+            vector = list(self.embeddings.embed_query(query))
+            if not vector or not all(math.isfinite(v) for v in vector) or not any(vector):
+                raise ValueError("Invalid help query vector")
+            matches = self.backend.query_records(self.namespace, vector, 3)
+            ranked = sorted(matches, key=lambda item: float(item["score"]), reverse=True)[:3]
+            if not ranked or float(ranked[0]["score"]) < self.min_score:
+                return {"found": False, "results": [], "error": None}
+            results = []
+            for match in ranked:
+                metadata = match["metadata"]
+                score = float(match["score"])
+                if not math.isfinite(score):
+                    raise ValueError("Invalid help result score")
+                results.append({
+                    "text": metadata["text"],
+                    "source": metadata["source"],
+                    "file": metadata["file"],
+                    "score": score,
+                })
+            return {"found": True, "results": results, "error": None}
+        except Exception:
+            # Provider exception strings may include URLs, tokens or request data.
+            return {"found": False, "results": [],
+                    "error": "Help center is unavailable. Please try again later."}
+
