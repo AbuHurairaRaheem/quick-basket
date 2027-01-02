@@ -7,8 +7,8 @@
 - [x] 01 (Gate): Verify setup merge and main green, branch from main | Done when: PR #4 merged, main fb59b5f, 112 passed; feature/04-knowledge-base created.
 - [x] 02 (K1-K8): Write spec incorporating owner-confirmed namespace approach | Done when: owner approves, Status Checked, spec committed.
 - [x] 03 (K1-K8): Prepare plan and tasks; commit before tests | Done when: documents match required contracts, no code.
-- [ ] 04 (K1-K8): Write offline red tests for every acceptance criterion and adapter/CLI edges | Files: tests/test_knowledge.py | Done when: test suite fails for the missing Feature 4 behavior and tests commit precedes code.
-- [ ] 05 (K1,K2): Implement help-page loader and deterministic chunker | Files: copilot/knowledge.py | Done when: K1/K2 tests green.
+- [x] 04 (K1-K8): Write offline red tests for every acceptance criterion and adapter/CLI edges | Files: tests/test_knowledge.py | Done when: test suite fails for the missing Feature 4 behavior and tests commit precedes code.
+- [x] 05 (K1,K2): Implement help-page loader and deterministic chunker | Files: copilot/knowledge.py | Done when: K1/K2 tests green.
 - [ ] 06 (K3,K4,K5): Extend offline vector fake and implement scoped replacement/production adapter | Files: tests/fakes.py,copilot/knowledge.py | Done when: K3/K4/K5 indexing tests green and legacy tests preserved.
 - [ ] 07 (K6,K7,K8): Implement HelpSearch top three, threshold, clear sanitized errors | Files: copilot/knowledge.py | Done when: K6/K7/K8 and adapter tests green.
 - [ ] 08 (K5): Add rebuild-index CLI with success counts and safe error | Files: copilot/cli.py | Done when: CLI tests green.
@@ -16,4 +16,5 @@
 - [ ] 10 (Manual, NO AI): Owner rebuilds approved help namespace twice, verifies same counts and no duplicates, tests fee/Roman Urdu/unknown question; records real result | Done when: owner confirms actual evidence.
 - [ ] 11 (PR): Push, open PR with honest evidence, owner personally reviews Files changed and confirms | Done when: review complete.
 - [ ] 12 (Merge): Update spec Status Done only on completion, merge, sync main, run full suite; answer-sheet PR link/evidence | Done when: main green, actual outcomes recorded.
+
 
